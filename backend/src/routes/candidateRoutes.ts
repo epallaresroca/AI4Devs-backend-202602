@@ -1,5 +1,9 @@
 import { Router } from 'express';
-import { addCandidate, getCandidateById } from '../presentation/controllers/candidateController';
+import {
+  addCandidate,
+  getCandidateById,
+  updateCandidateStageController,
+} from '../presentation/controllers/candidateController';
 
 const router = Router();
 
@@ -18,5 +22,8 @@ router.post('/', async (req, res) => {
 });
 
 router.get('/:id', getCandidateById);
+
+// Move a candidate application to another interview step for a specific position.
+router.put('/:id/stage', updateCandidateStageController);
 
 export default router;

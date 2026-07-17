@@ -3,6 +3,7 @@ import { validateCandidateData } from '../validator';
 import { Education } from '../../domain/models/Education';
 import { WorkExperience } from '../../domain/models/WorkExperience';
 import { Resume } from '../../domain/models/Resume';
+import { Application, CandidateApplicationSummary, UpdatedApplicationStage } from '../../domain/models/Application';
 
 export const addCandidate = async (candidateData: any) => {
     try {
@@ -51,6 +52,32 @@ export const addCandidate = async (candidateData: any) => {
         } else {
             throw error;
         }
+    }
+};
+
+export const findCandidatesByPositionId = async (positionId: number): Promise<CandidateApplicationSummary[] | null> => {
+    try {
+        // The Application model owns this query because the kanban row represents a candidacy/application.
+        return await Application.findCandidateSummariesByPositionId(positionId);
+    } catch (error) {
+        console.error('Error al buscar candidatos por posicion:', error);
+        throw new Error('Error al recuperar los candidatos de la posicion');
+    }
+};
+
+export const updateCandidateStage = async (
+    candidateId: number,
+    positionId: number,
+    interviewStepId: number,
+): Promise<UpdatedApplicationStage | null> => {
+    try {
+        // Candidate and position together identify the application that should move between kanban columns.
+        return await Application.updateStageByCandidateAndPosition(candidateId, positionId, interviewStepId);
+    } catch (error) {
+        if (error instanceof Error) {
+            throw error;
+        }
+        throw new Error('Error al actualizar la etapa del candidato');
     }
 };
 
