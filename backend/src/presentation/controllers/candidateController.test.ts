@@ -43,6 +43,17 @@ describe('getCandidatesByPositionId', () => {
         expect(mockedFindCandidatesByPositionId).not.toHaveBeenCalled();
     });
 
+    it('returns 400 when the position id is an unsafe integer string', async () => {
+        const req = { params: { id: '9007199254740993' } } as unknown as Request;
+        const res = createResponse();
+
+        await getCandidatesByPositionId(req, res);
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect(res.json).toHaveBeenCalledWith({ error: 'Invalid ID format' });
+        expect(mockedFindCandidatesByPositionId).not.toHaveBeenCalled();
+    });
+
     it('returns 404 when the position does not exist', async () => {
         mockedFindCandidatesByPositionId.mockResolvedValue(null);
         const req = { params: { id: '1' } } as unknown as Request;
@@ -87,8 +98,25 @@ describe('updateCandidateStageController', () => {
         [{ params: { id: '12abc' }, body: { positionId: 1, interviewStepId: 2 } }],
         [{ params: { id: '1' }, body: { positionId: '0', interviewStepId: 2 } }],
         [{ params: { id: '1' }, body: { positionId: 1, interviewStepId: '2.5' } }],
+        [{ params: { id: '9007199254740993' }, body: { positionId: 1, interviewStepId: 2 } }],
+        [{ params: { id: '1' }, body: { positionId: Number.MAX_SAFE_INTEGER + 1, interviewStepId: 2 } }],
+        [{ params: { id: '1' }, body: { positionId: 1, interviewStepId: '9007199254740993' } }],
     ])('returns 400 when any identifier is invalid', async (requestData) => {
         const req = requestData as unknown as Request;
+        const res = createResponse();
+
+        await updateCandidateStageController(req, res);
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect(res.json).toHaveBeenCalledWith({ error: 'Invalid ID format' });
+        expect(mockedUpdateCandidateStage).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['undefined body', undefined],
+        ['null body', null],
+    ])('returns 400 when the request has %s', async (_description, body) => {
+        const req = { params: { id: '1' }, body } as unknown as Request;
         const res = createResponse();
 
         await updateCandidateStageController(req, res);

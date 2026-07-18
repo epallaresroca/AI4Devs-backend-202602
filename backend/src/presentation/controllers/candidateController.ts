@@ -8,12 +8,16 @@ import {
 
 const parsePositiveInteger = (value: unknown): number | null => {
     // Identifiers can arrive as path params or JSON values, but they must be complete positive integers.
-    if (typeof value === 'number' && Number.isInteger(value) && value > 0) {
+    if (typeof value === 'number' && Number.isSafeInteger(value) && value > 0) {
         return value;
     }
 
     if (typeof value === 'string' && /^[1-9]\d*$/.test(value)) {
-        return Number(value);
+        const parsedValue = Number(value);
+
+        if (Number.isSafeInteger(parsedValue) && parsedValue > 0) {
+            return parsedValue;
+        }
     }
 
     return null;
@@ -71,8 +75,8 @@ export const getCandidatesByPositionId = async (req: Request, res: Response) => 
 export const updateCandidateStageController = async (req: Request, res: Response) => {
     try {
         const candidateId = parsePositiveInteger(req.params.id);
-        const positionId = parsePositiveInteger(req.body.positionId);
-        const interviewStepId = parsePositiveInteger(req.body.interviewStepId);
+        const positionId = parsePositiveInteger(req.body?.positionId);
+        const interviewStepId = parsePositiveInteger(req.body?.interviewStepId);
 
         // The endpoint needs all three ids to identify the application and the destination stage.
         if (candidateId === null || positionId === null || interviewStepId === null) {

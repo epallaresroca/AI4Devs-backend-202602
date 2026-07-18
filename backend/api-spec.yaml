@@ -189,6 +189,11 @@ paths:
             application/json:
               schema:
                 type: object
+                required:
+                  - applicationId
+                  - candidateId
+                  - positionId
+                  - currentInterviewStep
                 properties:
                   applicationId:
                     type: integer
@@ -198,6 +203,10 @@ paths:
                     type: integer
                   currentInterviewStep:
                     type: object
+                    required:
+                      - id
+                      - name
+                      - orderIndex
                     properties:
                       id:
                         type: integer
@@ -232,6 +241,12 @@ paths:
                 type: array
                 items:
                   type: object
+                  required:
+                    - applicationId
+                    - candidateId
+                    - fullName
+                    - currentInterviewStep
+                    - averageScore
                   properties:
                     applicationId:
                       type: integer
@@ -241,6 +256,10 @@ paths:
                       type: string
                     currentInterviewStep:
                       type: object
+                      required:
+                        - id
+                        - name
+                        - orderIndex
                       properties:
                         id:
                           type: integer
